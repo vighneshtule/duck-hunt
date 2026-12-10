@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import type { GameMode, GamePhase } from './types';
 import { DuckHuntScene } from './scenes/DuckHuntScene';
 import { SCREEN } from './screen';
+import { PixelText } from '../ui/PixelText';
 
 interface PhaserGameProps {
   mode: GameMode;
@@ -66,10 +67,10 @@ function PhaserCanvas({ mode, onExit, onNewHighScore, onPhaseChange, phase }: Ph
     <div className="phaser-stage">
       <div className="phaser-host" ref={hostRef} aria-label="Game field. Tap or click to shoot." />
       <div className="game-touch-controls">
-        {['PLAYING', 'RESOLVING', 'REACTION'].includes(phase) && <button className="touch-button touch-pause" onClick={() => action('pause')} aria-label="Pause game">Ⅱ PAUSE</button>}
-        {phase === 'PAUSED' && <div className="touch-button-row"><button className="touch-button" onClick={() => action('continue')}>RESUME</button><button className="touch-button" onClick={() => action('menu')}>TITLE</button></div>}
-        {phase === 'ROUND_RESULT' && <button className="touch-button touch-primary" onClick={() => action('continue')}>NEXT ROUND</button>}
-        {phase === 'GAME_OVER' && <button className="touch-button touch-primary" onClick={() => action('continue')}>RETURN TO MENU</button>}
+        {['PLAYING', 'RESOLVING', 'REACTION'].includes(phase) && <button className="touch-button touch-pause" onClick={() => action('pause')} aria-label="Pause game"><span className="touch-pause-icon" aria-hidden="true">Ⅱ</span><PixelText text="PAUSE" color="#f3f1dc" scale={1} decorative /></button>}
+        {phase === 'PAUSED' && <div className="touch-button-row"><button className="touch-button" onClick={() => action('continue')} aria-label="Resume game"><PixelText text="RESUME" color="#f3f1dc" scale={1} decorative /></button><button className="touch-button" onClick={() => action('menu')} aria-label="Return to title"><PixelText text="TITLE" color="#f3f1dc" scale={1} decorative /></button></div>}
+        {phase === 'ROUND_RESULT' && <button className="touch-button touch-primary" onClick={() => action('continue')} aria-label="Continue to next round"><PixelText text="NEXT ROUND" color="#111600" scale={2} decorative /></button>}
+        {phase === 'GAME_OVER' && <button className="touch-button touch-primary" onClick={() => action('continue')} aria-label="Return to title"><PixelText text="RETURN TO MENU" color="#111600" scale={1} decorative /></button>}
       </div>
     </div>
   );

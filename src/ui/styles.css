@@ -174,24 +174,32 @@ button { font: inherit; }
 .game-touch-controls { position: absolute; z-index: 12; inset: 0; pointer-events: none; }
 .touch-button-row { position: absolute; left: 50%; bottom: 12%; display: flex; gap: 10px; transform: translateX(-50%); pointer-events: auto; }
 .touch-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-width: 92px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
-  border: 2px solid #5df34a;
-  border-radius: 3px;
-  background: rgba(8, 16, 8, .94);
-  color: #fff;
-  font: 700 12px 'Courier New', monospace;
-  letter-spacing: .04em;
+  border: 2px solid #f2a238;
+  border-radius: 0;
+  background: #111600;
+  color: #f3f1dc;
   touch-action: manipulation;
   pointer-events: auto;
-  box-shadow: 0 2px 0 rgba(0,0,0,.7);
+  box-shadow: 3px 3px 0 #000, inset 0 0 0 2px rgba(242,162,56,.12);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.touch-button:active { background: #244021; transform: translateY(1px); }
-.touch-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.touch-pause { position: absolute; top: 10px; right: 10px; }
-.touch-primary { position: absolute; left: 50%; bottom: 12%; min-width: 170px; transform: translateX(-50%); }
-.touch-primary:active { transform: translate(-50%, 1px); }
+.touch-button svg { display: block; flex: none; shape-rendering: crispEdges; }
+.touch-button:hover { border-color: #00d2cc; background: #172119; }
+.touch-button:active { background: #26311c; transform: translateY(2px); box-shadow: 1px 1px 0 #000; }
+.touch-button:focus-visible { outline: 2px solid #f3f1dc; outline-offset: 3px; }
+.touch-pause { position: absolute; top: 10px; right: 10px; min-width: 92px; min-height: 48px; }
+.touch-pause-icon { color: #f2a238; font: 700 15px/1 'Courier New', monospace; }
+.touch-primary { position: absolute; left: 50%; bottom: 12%; min-width: 190px; min-height: 54px; border-color: #ffc17b; background: #f2a238; transform: translateX(-50%); }
+.touch-primary:hover { background: #ffc17b; }
+.touch-primary:active { transform: translate(-50%, 2px); }
 .intro-frame { display: grid; place-items: center; background: #000; }
 .intro-frame img { display: block; width: 76%; height: auto; image-rendering: pixelated; }
 .arcade-loading {
@@ -215,8 +223,9 @@ button { font: inherit; }
   .github-mark { width: 14px; height: 14px; }
   .github-stars { padding-left: 5px; gap: 3px; }
   .arcade-screen { width: calc(100vw - 16px); }
-  .touch-button-row { bottom: 8%; }
-  .touch-primary { bottom: 8%; }
+  .touch-button-row { bottom: max(8%, env(safe-area-inset-bottom)); }
+  .touch-primary { bottom: max(8%, env(safe-area-inset-bottom)); }
+  .touch-pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
 }
 @media (max-width: 380px) {
   .brand-subtitle { display: none; }

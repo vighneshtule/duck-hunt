@@ -5,9 +5,10 @@ interface PixelTextProps {
   color: string;
   scale?: number;
   className?: string;
+  decorative?: boolean;
 }
 
-export function PixelText({ text, color, scale = 3, className }: PixelTextProps) {
+export function PixelText({ text, color, scale = 3, className, decorative = false }: PixelTextProps) {
   const glyphs = [...text.toUpperCase()];
   return (
     <svg
@@ -15,8 +16,7 @@ export function PixelText({ text, color, scale = 3, className }: PixelTextProps)
       width={pixelTextWidth(text, scale)}
       height={7 * scale}
       viewBox={`0 0 ${pixelTextWidth(text, 1)} 7`}
-      role="img"
-      aria-label={text}
+      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': text })}
       shapeRendering="crispEdges"
     >
       {glyphs.map((character, index) => {
