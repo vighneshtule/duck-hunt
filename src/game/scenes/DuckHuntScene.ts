@@ -4,7 +4,7 @@ import { MODE_RULES, passLineForRound } from '../rules';
 import { advanceEscapeMotion, advanceFlight, beginEscapeMotion, clayFlightPattern, clayScaleAtAge, duckFallStep, flightPattern, type EscapeStep } from '../flight';
 import { escapeSkyColor } from '../sky';
 import { PALETTE } from '../palette';
-import type { DuckPalette, GameMode, RunState, Target, TargetPosition } from '../types';
+import type { DuckPalette, GameMode, GamePhase, RunState, Target, TargetPosition } from '../types';
 import { clientToReferencePoint, SCREEN, toReferencePoint } from '../screen';
 import { paintPixelText } from '../../ui/pixelFont';
 import { PhaserAudioPort } from '../audio/PhaserAudioPort';
@@ -27,6 +27,7 @@ const CLAY_ESCAPE_END_SCALE = 0.36;
 interface SceneCallbacks {
   exit: () => void;
   newHighScore: (mode: GameMode, score: number) => void;
+  phaseChange: (phase: GamePhase) => void;
 }
 
 interface TargetView {
@@ -81,9 +82,18 @@ export class DuckHuntScene extends Phaser.Scene {
 
   create() {
     this.run = createRun(this.mode);
+    this.callbacks.phaseChange(this.run.phase);
     this.worldRoot = this.add.container(0, 0).setScale(WORLD_SCALE_X, WORLD_SCALE_Y).setDepth(0);
     this.audio = new PhaserAudioPort(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll());
+    const onTouchAction = (event: Event) => {
+      const action = (event as CustomEvent<'pause' | 'continue' | 'menu'>).detail;
+      if (action === 'pause') this.togglePause();
+      else if (action === 'continue') this.performContinueAction();
+      else if (action === 'menu' && (this.run.phase === 'PAUSED' || this.run.phase === 'GAME_OVER')) this.callbacks.exit();
+    };
+    window.addEventListener('duckhunt:touch-action', onTouchAction);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('duckhunt:touch-action', onTouchAction));
     this.createInput();
     this.drawField();
     this.createHud();
@@ -170,9 +180,7 @@ export class DuckHuntScene extends Phaser.Scene {
       if (event.key === 'Escape') {
         this.togglePause();
       } else if (event.code === 'Space' || event.key === ' ') {
-        if (this.run.phase === 'PAUSED') this.togglePause();
-        else if (this.run.phase === 'ROUND_RESULT') this.startNextRound();
-        else if (this.run.phase === 'GAME_OVER') this.callbacks.exit();
+        this.performContinueAction();
       }
     });
   }
@@ -352,8 +360,10 @@ export class DuckHuntScene extends Phaser.Scene {
 
   private startIntroduction() {
     this.run = beginIntroduction(this.run);
+    this.callbacks.phaseChange(this.run.phase);
     this.dogEntity.beginIntroduction(-45, 230, 350, () => {
       this.run = finishIntroduction(this.run);
+      this.callbacks.phaseChange(this.run.phase);
       this.startPresentation();
     });
   }
@@ -363,6 +373,7 @@ export class DuckHuntScene extends Phaser.Scene {
       this.skyChanged = false;
       const result = advanceAfterReaction(this.run);
       this.run = result.run;
+      this.callbacks.phaseChange(this.run.phase);
       if (result.roundComplete) {
         if (result.bonusAwarded > 0) this.callbacks.newHighScore(this.mode, this.run.score);
         this.showRoundResult(result.passed, result.perfect, result.bonusAwarded);
@@ -441,6 +452,7 @@ export class DuckHuntScene extends Phaser.Scene {
       ageMs: 0,
       palette: view.palette,
     })));
+    this.callbacks.phaseChange(this.run.phase);
     if (this.mode === 'C_CLAY') {
       this.audio.play('clayShoot');
       this.audio.startLoop('clayFlyLoop');
@@ -470,6 +482,7 @@ export class DuckHuntScene extends Phaser.Scene {
     const result = fireShot(this.run, x, y);
     if (!result.accepted) return;
     this.run = result.run;
+    this.callbacks.phaseChange(this.run.phase);
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
     if (!reduceMotion) {
       this.cameras.main.shake(100, 0.018, true);
@@ -549,6 +562,7 @@ export class DuckHuntScene extends Phaser.Scene {
     if (!group) return;
     this.audio.stopLoop(this.mode === 'C_CLAY' ? 'clayFlyLoop' : 'duckFlapLoop');
     this.run = resolvePresentation(this.run);
+    this.callbacks.phaseChange(this.run.phase);
     this.targets.filter((view) => view.body.active).forEach((view) => view.body.destroy());
     const success = group.hits === group.targets.length;
     if (this.mode === 'C_CLAY') {
@@ -572,8 +586,8 @@ export class DuckHuntScene extends Phaser.Scene {
 
   private showRoundResult(passed: boolean, perfect: boolean, bonus: number) {
     const copy = passed
-      ? `ROUND ${this.run.round} CLEAR\n${this.run.hitsThisRound} HITS\n${perfect ? `PERFECT +${bonus}` : ''}\nPRESS SPACE`
-      : `ROUND ${this.run.round} OVER\n${this.run.hitsThisRound} HITS\nPRESS SPACE`;
+      ? `ROUND ${this.run.round} CLEAR\n${this.run.hitsThisRound} HITS\n${perfect ? `PERFECT +${bonus}` : ''}\nTAP NEXT ROUND`
+      : `ROUND ${this.run.round} OVER\n${this.run.hitsThisRound} HITS\nTAP TO RETURN`;
     this.drawPanel(copy, passed ? (perfect ? 'PERFECT' : 'ROUND COMPLETE') : 'GAME OVER');
     if (passed) this.audio.play(perfect ? 'scorePerfect' : 'score');
     else {
@@ -585,12 +599,14 @@ export class DuckHuntScene extends Phaser.Scene {
   private startNextRound() {
     this.removeOverlay();
     this.run = beginNextRound(this.run);
+    this.callbacks.phaseChange(this.run.phase);
     this.startPresentation();
   }
 
   private togglePause() {
     if (this.run.phase === 'PAUSED') {
       this.run = resumeRun(this.run);
+      this.callbacks.phaseChange(this.run.phase);
       this.removeOverlay();
       this.time.paused = false;
       this.tweens.resumeAll();
@@ -599,11 +615,12 @@ export class DuckHuntScene extends Phaser.Scene {
     }
     if (this.run.phase !== 'PLAYING' && this.run.phase !== 'RESOLVING' && this.run.phase !== 'REACTION') return;
     this.run = pauseRun(this.run);
+    this.callbacks.phaseChange(this.run.phase);
     this.time.paused = true;
     this.tweens.pauseAll();
     this.audio.pauseAll();
     this.audio.play('pause');
-    this.drawPanel('PRESS ESC TO RESUME\n\nCLICK TITLE TO LEAVE', 'PAUSE');
+    this.drawPanel('TAP RESUME OR TITLE', 'PAUSE');
     const leave = this.add.graphics().setDepth(28).setInteractive(
       new Phaser.Geom.Rectangle(247, 353, 146, 34),
       Phaser.Geom.Rectangle.Contains,
@@ -611,6 +628,12 @@ export class DuckHuntScene extends Phaser.Scene {
     this.paintPixelLine(leave, 266, 364, 'TITLE', PALETTE.hudBlue, 2);
     leave.once('pointerdown', () => this.callbacks.exit());
     this.overlay?.add(leave);
+  }
+
+  private performContinueAction() {
+    if (this.run.phase === 'PAUSED') this.togglePause();
+    else if (this.run.phase === 'ROUND_RESULT') this.startNextRound();
+    else if (this.run.phase === 'GAME_OVER') this.callbacks.exit();
   }
 
   private drawShotMarker(x: number, y: number) {
