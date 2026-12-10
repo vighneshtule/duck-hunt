@@ -16,22 +16,6 @@ export function App() {
   const [mode, setMode] = useState<GameMode | null>(null);
   const [selected, setSelected] = useState(0);
   const [scores, setScores] = useState(loadHighScores);
-  const [crtEnabled, setCrtEnabled] = useState(() => {
-    try {
-      return window.localStorage.getItem('duck-hunt-crt') !== 'off';
-    } catch {
-      return true;
-    }
-  });
-
-  const setCrtPreference = (enabled: boolean) => {
-    setCrtEnabled(enabled);
-    try {
-      window.localStorage.setItem('duck-hunt-crt', enabled ? 'on' : 'off');
-    } catch {
-      // Keep the setting usable for this session if storage is unavailable.
-    }
-  };
 
   useEffect(() => {
     if (mode) return;
@@ -52,22 +36,13 @@ export function App() {
   }, [mode, selected]);
 
   return (
-    <div className={`site-shell ${crtEnabled ? 'crt-on' : 'crt-off'}`}>
+    <div className="site-shell crt-on">
       <header className="site-header">
         <div className="site-brand" aria-label="Duck Hunt, nostalgic 8-bit arcade">
           <span className="brand-title">DUCK HUNT</span>
           <span className="brand-subtitle">A NOSTALGIC 8-BIT ARCADE</span>
         </div>
         <div className="site-actions">
-          <button
-            className="crt-toggle"
-            type="button"
-            aria-pressed={crtEnabled}
-            onClick={() => setCrtPreference(!crtEnabled)}
-          >
-            <span className={`crt-indicator ${crtEnabled ? 'is-on' : ''}`} aria-hidden="true" />
-            CRT <span className="crt-toggle-state">{crtEnabled ? 'ON' : 'OFF'}</span>
-          </button>
           <GitHubRepositoryButton />
         </div>
       </header>

@@ -2,7 +2,7 @@
 
 A playable Duck Hunt inspired browser adaptation built with React, TypeScript, Vite, and Phaser. The app uses the supplied authorized sprites, logo, reticle, and 15 WAV effects/loops. Reference screenshots are kept under `docs/reference` and are never rendered as gameplay screens.
 
-**[Open the GitHub repository](https://github.com/vighneshtule/duck-hunt)** · The site header displays the current public star count from the GitHub REST API (cached in the browser for 15 minutes) and includes a local CRT effect toggle.
+**[Open the GitHub repository](https://github.com/vighneshtule/duck-hunt)** · The site header displays the current public star count from the GitHub REST API (cached in the browser for 15 minutes). A subtle CRT-inspired layer remains enabled for the retro presentation.
 
 ## Run locally
 
