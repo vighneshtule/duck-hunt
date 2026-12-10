@@ -16,6 +16,7 @@ Create a production bundle with `npm run build` and preview it with `npm run pre
 ## Controls
 
 - Click or tap the playfield to shoot.
+- Each accepted shot gives the full game viewport a brief camera kick. The effect respects the device's reduced-motion preference.
 - Press Escape to pause/resume during play.
 - Press Space to continue after a cleared round or return to the menu after game over.
 
@@ -35,4 +36,4 @@ The WAV event map, durations, mix levels, and loop lifetimes are listed in [the 
 
 ## Visual assets
 
-The authorized sprite atlas is preserved at `public/assets/sprites/source/authorized-sprite-sheet.png`; transparent duck and dog frames are extracted beside it. The supplied crosshair image is used as the aiming reticle. The title GIF and field screenshots remain under `docs/reference` for visual comparison only.
+The authorized sprite atlas is preserved at `public/assets/sprites/source/authorized-sprite-sheet.png`; transparent duck and dog frames are extracted beside it. The supplied crosshair image is used as the aiming reticle. The supplied title wordmark is used in the site header and the duck sprite is the browser tab icon. The title GIF and field screenshots remain under `docs/reference` for visual comparison only.

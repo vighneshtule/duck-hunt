@@ -470,6 +470,10 @@ export class DuckHuntScene extends Phaser.Scene {
     const result = fireShot(this.run, x, y);
     if (!result.accepted) return;
     this.run = result.run;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+    if (!reduceMotion) {
+      this.cameras.main.shake(100, 0.018, true);
+    }
     this.audio.play('zapper');
     this.refreshHud();
     this.drawShotMarker(x, y);

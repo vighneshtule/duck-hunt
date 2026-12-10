@@ -38,9 +38,9 @@ export function App() {
   return (
     <div className="site-shell crt-on">
       <header className="site-header">
-        <div className="site-brand" aria-label="Duck Hunt, nostalgic 8-bit arcade">
-          <span className="brand-title">DUCK HUNT</span>
-          <span className="brand-subtitle">A NOSTALGIC 8-BIT ARCADE</span>
+        <div className="site-brand" role="img" aria-label="Duck Hunt, nostalgic 8-bit arcade">
+          <img className="site-brand-logo" src="/assets/sprites/title-logo.png" alt="" aria-hidden="true" />
+          <span className="brand-subtitle" aria-hidden="true">A NOSTALGIC 8-BIT ARCADE</span>
         </div>
         <div className="site-actions">
           <GitHubRepositoryButton />
